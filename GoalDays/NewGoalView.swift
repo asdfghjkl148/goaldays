@@ -20,6 +20,7 @@ struct NewGoalView: View {
     enum Field { case name, target, days }
 
     private let dayPresets = [30, 100, 365, 1000]
+    private let blue = Color(red: 0.12, green: 0.42, blue: 1.0)
 
     init(editing: Goal?) {
         self.editing = editing
@@ -63,7 +64,7 @@ struct NewGoalView: View {
 
     var body: some View {
         ZStack {
-            Color(.systemBackground).ignoresSafeArea()
+            GlassBackground()
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -119,7 +120,7 @@ struct NewGoalView: View {
                                 .environment(\.locale, Locale(identifier: "zh_CN"))
                         }
                     }
-                    .background(Color(.systemGray6), in: RoundedRectangle(cornerRadius: 14))
+                    .glassCard(cornerRadius: 22)
                     .padding(.top, 22)
 
                     // 天数快捷
@@ -131,13 +132,21 @@ struct NewGoalView: View {
                                 Text("\(d) 天")
                                     .font(.system(size: 13, weight: .semibold))
                                     .foregroundStyle(parsedDays == d ? Color.white : Color.primary)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 7)
-                                    .background(parsedDays == d ? Color.blue : Color(.systemGray6), in: Capsule())
+                                    .padding(.horizontal, 13)
+                                    .padding(.vertical, 8)
+                                    .background {
+                                        if parsedDays == d {
+                                            Capsule().fill(LinearGradient(colors: [blue, Color(red: 0.30, green: 0.70, blue: 1.0)],
+                                                                          startPoint: .topLeading, endPoint: .bottomTrailing))
+                                        } else {
+                                            Capsule().fill(Color.primary.opacity(0.07))
+                                                .overlay(Capsule().strokeBorder(Color.white.opacity(0.45), lineWidth: 1))
+                                        }
+                                    }
                             }
                         }
                     }
-                    .padding(.top, 12)
+                    .padding(.top, 14)
 
                     // 预览
                     VStack(spacing: 0) {
@@ -155,27 +164,21 @@ struct NewGoalView: View {
                             Spacer()
                             Text(dailyText)
                                 .font(.system(size: 16, weight: .bold))
-                                .foregroundStyle(.blue)
+                                .foregroundStyle(blue)
                         }
                     }
-                    .background(Color(.systemGray6), in: RoundedRectangle(cornerRadius: 14))
-                    .padding(.top, 20)
-
-                    Spacer(minLength: 30)
+                    .glassCard(cornerRadius: 22)
+                    .padding(.top, 18)
 
                     Button {
                         save()
                     } label: {
                         Text(editing == nil ? "开始" : "保存")
-                            .font(.system(size: 18, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .background(canSave ? Color.blue : Color.gray.opacity(0.45), in: RoundedRectangle(cornerRadius: 14))
                     }
+                    .buttonStyle(GlassPrimaryButtonStyle())
                     .disabled(!canSave)
                     .padding(.top, 26)
-                    .padding(.bottom, 30)
+                    .padding(.bottom, 40)
                 }
                 .padding(.horizontal, 20)
             }
@@ -188,9 +191,10 @@ struct NewGoalView: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.gray)
-                    .frame(width: 32, height: 32)
-                    .background(Color(.systemGray5), in: Circle())
+                    .foregroundStyle(.secondary)
+                    .frame(width: 34, height: 34)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.55), lineWidth: 1))
             }
             .padding(.top, 16)
             .padding(.trailing, 16)
@@ -215,11 +219,12 @@ struct NewGoalView: View {
         HStack(spacing: 10, content: content)
             .font(.system(size: 16))
             .padding(.horizontal, 16)
-            .frame(minHeight: 54)
+            .frame(minHeight: 56)
     }
 
     private var divider: some View {
         Divider()
+            .opacity(0.45)
             .padding(.leading, 16)
     }
 

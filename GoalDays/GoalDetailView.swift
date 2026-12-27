@@ -19,11 +19,10 @@ struct GoalDetailView: View {
     @State private var confirmDelete = false
 
     private var goal: Goal? { store.goals.first { $0.id == goalID } }
+    private let blue = Color(red: 0.12, green: 0.42, blue: 1.0)
 
     var body: some View {
         ZStack {
-            Color(.systemGroupedBackground).ignoresSafeArea()
-
             if let goal = goal {
                 ScrollView {
                     VStack(spacing: 16) {
@@ -31,9 +30,9 @@ struct GoalDetailView: View {
                         todayCard(goal)
                         recordsSection(goal)
                     }
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, 18)
                     .padding(.top, 8)
-                    .padding(.bottom, 30)
+                    .padding(.bottom, 120)
                 }
                 .scrollDismissesKeyboard(.interactively)
             } else {
@@ -79,7 +78,7 @@ struct GoalDetailView: View {
             }
             Button("取消", role: .cancel) {}
         } message: {
-            Text("它的所有记录也会一起删掉。")
+            Text("它的所有记录和里程碑也会一起删掉。")
         }
     }
 
@@ -94,7 +93,7 @@ struct GoalDetailView: View {
                         .foregroundStyle(.secondary)
                     Text(g.isDone ? "100%" : g.percentText)
                         .font(.system(size: 46, weight: .heavy, design: .rounded))
-                        .foregroundStyle(g.isDone ? Color.green : Color.blue)
+                        .foregroundStyle(g.isDone ? Color.green : blue)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
@@ -135,28 +134,18 @@ struct GoalDetailView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Divider()
+            Divider().opacity(0.5)
 
             HStack(spacing: 0) {
-                statCell(
-                    value: "\(g.dayNumber())",
-                    unit: "天",
-                    caption: "已进行（共 \(g.totalDays) 天）"
-                )
-                statCell(
-                    value: g.remainingDays() < 0 ? "0" : "\(g.remainingDays())",
-                    unit: "天",
-                    caption: g.remainingDays() < 0 ? "已过期 \(-g.remainingDays()) 天" : "还剩"
-                )
-                statCell(
-                    value: g.isDone ? "0" : money(g.suggestedDaily),
-                    unit: "",
-                    caption: g.isDone ? "已完成" : "建议每天存"
-                )
+                statCell(value: "\(g.dayNumber())", unit: "天", caption: "已进行（共 \(g.totalDays) 天）")
+                statCell(value: g.remainingDays() < 0 ? "0" : "\(g.remainingDays())", unit: "天",
+                         caption: g.remainingDays() < 0 ? "已过期 \(-g.remainingDays()) 天" : "还剩")
+                statCell(value: g.isDone ? "0" : money(g.suggestedDaily), unit: "",
+                         caption: g.isDone ? "已完成" : "建议每天存")
             }
         }
-        .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
+        .padding(18)
+        .glassCard(cornerRadius: 28)
     }
 
     private func statCell(value: String, unit: String, caption: String) -> some View {
@@ -196,41 +185,36 @@ struct GoalDetailView: View {
                 }
             }
 
-            HStack(spacing: 10) {
-                HStack(spacing: 4) {
-                    Text("¥")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                    TextField("今天存了多少", text: $amountText)
-                        .keyboardType(.decimalPad)
-                        .font(.system(size: 17, weight: .semibold, design: .rounded))
-                }
-                .padding(.horizontal, 12)
-                .frame(height: 46)
-                .background(Color(.systemGray6), in: RoundedRectangle(cornerRadius: 12))
-                .frame(width: 150)
+            HStack(spacing: 4) {
+                Text("¥")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                TextField("今天存了多少", text: $amountText)
+                    .keyboardType(.decimalPad)
+                    .font(.system(size: 18, weight: .semibold, design: .rounded))
             }
+            .padding(.horizontal, 14)
+            .frame(height: 48)
+            .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.white.opacity(0.45), lineWidth: 1))
 
             TextField("备注（可选），比如：发工资存了一笔", text: $noteText)
                 .font(.system(size: 15))
-                .padding(.horizontal, 12)
-                .frame(height: 44)
-                .background(Color(.systemGray6), in: RoundedRectangle(cornerRadius: 12))
+                .padding(.horizontal, 14)
+                .frame(height: 46)
+                .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.white.opacity(0.45), lineWidth: 1))
 
             Button {
                 addEntry(to: g)
             } label: {
                 Text("记一笔")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 13)
-                    .background(canAdd ? Color.blue : Color.gray.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
             }
+            .buttonStyle(GlassPrimaryButtonStyle())
             .disabled(!canAdd)
         }
-        .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
+        .padding(18)
+        .glassCard(cornerRadius: 28)
     }
 
     private var parsedAmount: Double {
@@ -260,6 +244,7 @@ struct GoalDetailView: View {
             Text("记录")
                 .font(.system(size: 18, weight: .bold))
                 .padding(.top, 4)
+                .padding(.leading, 4)
 
             if g.entries.isEmpty {
                 Text("还没有记录。每天存了钱，就在上面记一笔，进度会自动更新。")
@@ -267,7 +252,7 @@ struct GoalDetailView: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(16)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                    .glassCard(cornerRadius: 22)
             } else {
                 ForEach(grouped(g.entries)) { group in
                     VStack(spacing: 0) {
@@ -278,13 +263,13 @@ struct GoalDetailView: View {
                             Spacer()
                             Text("当日合计 \(moneySigned(group.total))")
                                 .font(.system(size: 13, weight: .semibold, design: .rounded))
-                                .foregroundStyle(group.total >= 0 ? Color.blue : Color.red)
+                                .foregroundStyle(group.total >= 0 ? blue : Color.red)
                         }
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
 
                         ForEach(group.items) { e in
-                            Divider().padding(.leading, 16)
+                            Divider().opacity(0.4).padding(.leading, 16)
                             HStack(spacing: 10) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(e.note.isEmpty ? "无备注" : e.note)
@@ -315,7 +300,7 @@ struct GoalDetailView: View {
                             .padding(.vertical, 10)
                         }
                     }
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                    .glassCard(cornerRadius: 22)
                 }
             }
         }

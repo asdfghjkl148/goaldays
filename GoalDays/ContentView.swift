@@ -7,13 +7,11 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color(.systemGroupedBackground).ignoresSafeArea()
-
                 if store.goals.isEmpty {
                     emptyView
                 } else {
                     ScrollView {
-                        LazyVStack(spacing: 14) {
+                        LazyVStack(spacing: 16) {
                             ForEach(store.goals) { goal in
                                 NavigationLink {
                                     GoalDetailView(goalID: goal.id)
@@ -30,9 +28,9 @@ struct ContentView: View {
                                 }
                             }
                         }
-                        .padding(.horizontal, 16)
-                        .padding(.top, 6)
-                        .padding(.bottom, 28)
+                        .padding(.horizontal, 18)
+                        .padding(.top, 8)
+                        .padding(.bottom, 118)
                     }
                 }
             }
@@ -57,21 +55,23 @@ struct ContentView: View {
     private var emptyView: some View {
         VStack(spacing: 12) {
             Image(systemName: "target")
-                .font(.system(size: 52, weight: .light))
-                .foregroundStyle(.gray.opacity(0.6))
+                .font(.system(size: 50, weight: .light))
+                .foregroundStyle(.blue)
             Text("还没有目标")
-                .font(.headline)
-                .foregroundStyle(.gray)
+                .font(.title3.weight(.bold))
             Text("点右上角 ＋ 定个目标，每天记一笔，\n进度、百分比、剩余天数自动算。")
                 .font(.subheadline)
-                .foregroundStyle(.gray.opacity(0.85))
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
-        .padding(.horizontal, 30)
+        .padding(.vertical, 36)
+        .padding(.horizontal, 24)
+        .glassCard(cornerRadius: 28)
+        .padding(.horizontal, 22)
     }
 }
 
-// MARK: - 首页目标卡片
+// MARK: - 首页目标卡片（液态玻璃）
 
 struct GoalCard: View {
     let goal: Goal
@@ -90,8 +90,8 @@ struct GoalCard: View {
                         .foregroundStyle(.green)
                 } else {
                     Text(goal.percentText)
-                        .font(.system(size: 22, weight: .heavy, design: .rounded))
-                        .foregroundStyle(.blue)
+                        .font(.system(size: 23, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color(red: 0.12, green: 0.42, blue: 1.0))
                 }
             }
 
@@ -123,9 +123,9 @@ struct GoalCard: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(16)
+        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
+        .glassCard(cornerRadius: 26)
     }
 
     private var remainingText: String {
@@ -146,13 +146,19 @@ struct ProgressBar: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(Color(.systemGray5))
+                    .fill(Color.primary.opacity(0.08))
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.35), lineWidth: 0.5))
                 Capsule()
                     .fill(
-                        LinearGradient(colors: [Color(red: 0.16, green: 0.50, blue: 1.0), Color(red: 0.30, green: 0.76, blue: 1.0)],
+                        LinearGradient(colors: [Color(red: 0.16, green: 0.50, blue: 1.0), Color(red: 0.36, green: 0.80, blue: 1.0)],
                                        startPoint: .leading, endPoint: .trailing)
                     )
                     .frame(width: max(geo.size.height, geo.size.width * min(1, max(0, value))))
+                    .overlay(
+                        Capsule().fill(LinearGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0)],
+                                                      startPoint: .top, endPoint: .bottom))
+                    )
+                    .shadow(color: Color(red: 0.2, green: 0.55, blue: 1.0).opacity(0.45), radius: 5, x: 0, y: 2)
                     .opacity(value <= 0 ? 0 : 1)
             }
         }

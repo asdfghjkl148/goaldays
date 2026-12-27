@@ -37,6 +37,17 @@ jobs:
             DEVELOPMENT_TEAM="" \
             build
 
+      - name: Embed entitlements (ad-hoc sign)
+        run: |
+          APP=build/Build/Products/Release-iphoneos/GoalDays.app
+          ls -la "$APP"
+          if [ -d "$APP/PlugIns" ]; then ls -la "$APP/PlugIns"; fi
+          if [ -d "$APP/PlugIns/GoalDaysWidget.appex" ]; then
+            codesign --force --sign - --entitlements GoalDaysWidget/GoalDaysWidget.entitlements "$APP/PlugIns/GoalDaysWidget.appex" || true
+          fi
+          codesign --force --sign - --entitlements GoalDays/GoalDays.entitlements "$APP" || true
+          codesign -d --entitlements :- "$APP" || true
+
       - name: Package Payload → IPA
         run: |
           mkdir -p out/Payload
@@ -58,6 +69,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: GoalDays build-${{ github.run_number }}
+          name: 小目标 build-${{ github.run_number }}
           generate_release_notes: true
           files: GoalDays-unsigned.ipa

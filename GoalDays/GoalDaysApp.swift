@@ -5,7 +5,7 @@ struct GoalDaysApp: App {
     @StateObject private var store = GoalStore()
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
                 .environmentObject(store)
         }
     }
